@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:feedbackdb
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+  mail:
+    host: smtp.company.com
+    port: 587
+    username: admin
+    password: password
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+admin:
+  email: admin@company.com

@@ -4,7 +4,7 @@ import com.bivgroup.dto.FeedbackDto;
 import com.bivgroup.model.*;
 import com.bivgroup.repository.FeedbackRepository;
 import jakarta.mail.internet.MimeMessage;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.*;
 import org.springframework.stereotype.Service;
 
@@ -14,32 +14,26 @@ import java.util.*;
 @Service
 public class FeedbackService {
 
-    @Autowired
-    private FeedbackRepository feedbackRepository;
+    private final FeedbackRepository feedbackRepository;
+    private final JavaMailSender mailSender;
+    private final FeedbackValidator feedbackValidator;
+    private final String adminEmail;
 
-    @Autowired
-    private JavaMailSender mailSender;
-
-//    @Value("${admin.email:admin@company.com}")
-    private String adminEmail = "admin@company.com";
+    public FeedbackService(
+            FeedbackRepository feedbackRepository,
+            JavaMailSender mailSender,
+            FeedbackValidator feedbackValidator,
+            @Value("${admin.email:admin@company.com}") String adminEmail)
+    {
+        this.feedbackRepository = feedbackRepository;
+        this.mailSender = mailSender;
+        this.feedbackValidator = feedbackValidator;
+        this.adminEmail = adminEmail;
+    }
 
     public String processFeedback(FeedbackDto feedbackDto) {
 
-        if (feedbackDto.getUserEmail() == null || feedbackDto.getUserEmail().isEmpty()) {
-            return "ERROR: Email is required";
-        }
-
-        if (!feedbackDto.getUserEmail().contains("@")) {
-            return "ERROR: Invalid email format";
-        }
-
-        if (feedbackDto.getMessage() == null || feedbackDto.getMessage().trim().isEmpty()) {
-            return "ERROR: Message is required";
-        }
-
-        if (feedbackDto.getMessage().length() > 1000) {
-            return "ERROR: Message too long";
-        }
+        feedbackValidator.validate(feedbackDto);
 
         Feedback feedback = new Feedback();
         feedback.setUserEmail(feedbackDto.getUserEmail());

@@ -2,6 +2,7 @@ package com.bivgroup.controller;
 
 import com.bivgroup.dto.FeedbackDto;
 import com.bivgroup.service.FeedbackService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,7 +24,7 @@ public class FeedbackController {
     private FeedbackService feedbackService;
 
     @PostMapping
-    public ResponseEntity<String> createFeedback(@RequestBody FeedbackDto feedbackDto) {
+    public ResponseEntity<String> createFeedback(@Valid @RequestBody FeedbackDto feedbackDto) {
         String result = feedbackService.processFeedback(feedbackDto);
         if (result.startsWith("ERROR")) {
             return ResponseEntity.badRequest().body(result);

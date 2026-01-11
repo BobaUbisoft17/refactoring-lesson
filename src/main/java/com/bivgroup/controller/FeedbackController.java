@@ -1,6 +1,6 @@
 package com.bivgroup.controller;
 
-import com.bivgroup.model.FeedbackDto;
+import com.bivgroup.dto.FeedbackDto;
 import com.bivgroup.service.FeedbackService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

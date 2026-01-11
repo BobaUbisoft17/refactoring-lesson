@@ -1,9 +1,9 @@
 package com.bivgroup.service;
 
+import com.bivgroup.dto.FeedbackDto;
 import com.bivgroup.model.*;
 import com.bivgroup.repository.FeedbackRepository;
 import jakarta.mail.internet.MimeMessage;
-import lombok.Value;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.javamail.*;
 import org.springframework.stereotype.Service;

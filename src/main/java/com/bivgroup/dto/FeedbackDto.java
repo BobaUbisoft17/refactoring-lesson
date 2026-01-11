@@ -1,4 +1,4 @@
-package com.bivgroup.model;
+package com.bivgroup.dto;
 
 public class FeedbackDto {
     private String userEmail;

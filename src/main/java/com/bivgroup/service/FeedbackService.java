@@ -1,6 +1,7 @@
 package com.bivgroup.service;
 
 import com.bivgroup.dto.FeedbackDto;
+import com.bivgroup.mapper.FeedbackMapper;
 import com.bivgroup.model.*;
 import com.bivgroup.repository.FeedbackRepository;
 import jakarta.mail.internet.MimeMessage;
@@ -17,33 +18,27 @@ public class FeedbackService {
     private final FeedbackRepository feedbackRepository;
     private final JavaMailSender mailSender;
     private final FeedbackValidator feedbackValidator;
+    private final FeedbackMapper feedbackMapper;
     private final String adminEmail;
 
     public FeedbackService(
             FeedbackRepository feedbackRepository,
             JavaMailSender mailSender,
             FeedbackValidator feedbackValidator,
+            FeedbackMapper feedbackMapper,
             @Value("${admin.email:admin@company.com}") String adminEmail)
     {
         this.feedbackRepository = feedbackRepository;
         this.mailSender = mailSender;
         this.feedbackValidator = feedbackValidator;
+        this.feedbackMapper = feedbackMapper;
         this.adminEmail = adminEmail;
     }
 
     public String processFeedback(FeedbackDto feedbackDto) {
 
         feedbackValidator.validate(feedbackDto);
-
-        Feedback feedback = new Feedback();
-        feedback.setUserEmail(feedbackDto.getUserEmail());
-        feedback.setMessage(feedbackDto.getMessage());
-        feedback.setCategory(feedbackDto.getCategory() != null ? feedbackDto.getCategory() : "general");
-        feedback.setRating(feedbackDto.getRating());
-        feedback.setUrgent(feedbackDto.isUrgent() != null ? feedbackDto.isUrgent() : false);
-        feedback.setDateCreated(LocalDateTime.now()); //todo: Дублирование
-        feedback.setStatus("NEW");
-
+        var feedback = feedbackMapper.toFeedback(feedbackDto);
 
         Feedback savedFeedback = feedbackRepository.save(feedback);
 
@@ -69,7 +64,7 @@ public class FeedbackService {
         }
 
         // Дополнительная бизнес-логика
-        if (savedFeedback.getRating() != null && savedFeedback.getRating() == 5) {
+        if (savedFeedback.getRating() == 5) {
             // Отправка благодарственного письма
             try {
                 MimeMessage thankYouMessage = mailSender.createMimeMessage();

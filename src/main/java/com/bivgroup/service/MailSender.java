@@ -1,5 +1,7 @@
 package com.bivgroup.service;
 
+import com.bivgroup.dto.MailRequest;
+import com.bivgroup.mapper.MailRequestMapper;
 import com.bivgroup.model.Feedback;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
@@ -14,37 +16,42 @@ import org.springframework.stereotype.Component;
 public class MailSender {
 
     private final JavaMailSender javaMailSender;
+    private final MailRequestMapper mailRequestMapper;
 
     public void send(Feedback feedback, String recipientEmail) {
-        try {
-            MimeMessage message = javaMailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true);
-            helper.setTo(recipientEmail);
-            helper.setSubject("URGENT Feedback from: " + feedback.getUserEmail());
-
-            String emailContent = "<h1>New Feedback</h1>" +
-                    "<p><strong>From:</strong> " + feedback.getUserEmail() + "</p>" +
-                    "<p><strong>Message:</strong> " + feedback.getMessage() + "</p>" +
-                    "<p><strong>Rating:</strong> " + (feedback.getRating() != null ? feedback.getRating() : "N/A") + "</p>" +
-                    "<p><strong>Urgent:</strong> " + feedback.getUrgent() + "</p>";
-
-            helper.setText(emailContent, true);
-            javaMailSender.send(message);
-        } catch (Exception e) {
-            log.error("Failed to send email for admin: {}", e.getMessage());
-        }
+        var mailRequest = mailRequestMapper.toMailRequest(
+                recipientEmail,
+                "URGENT Feedback from: " + feedback.getUserEmail(),
+                "<h1>New Feedback</h1>" +
+                        "<p><strong>From:</strong> " + feedback.getUserEmail() + "</p>" +
+                        "<p><strong>Message:</strong> " + feedback.getMessage() + "</p>" +
+                        "<p><strong>Rating:</strong> " + (feedback.getRating() != -1 ? feedback.getRating() : "N/A") + "</p>" +
+                        "<p><strong>Urgent:</strong> " + feedback.getUrgent() + "</p>",
+                "admin mail"
+        );
+        sendMessage(mailRequest);
     }
 
     public void sendThanksMail(String userEmail) {
+        var mailRequest = mailRequestMapper.toMailRequest(
+                userEmail,
+                "Thank you for your feedback!",
+                "We appreciate your 5-star rating!",
+                "client thanks mail"
+        );
+        sendMessage(mailRequest);
+    }
+
+    protected void sendMessage(MailRequest mailRequest) {
         try {
             MimeMessage thankYouMessage = javaMailSender.createMimeMessage();
             MimeMessageHelper thankYouHelper = new MimeMessageHelper(thankYouMessage, true);
-            thankYouHelper.setTo(userEmail);
-            thankYouHelper.setSubject("Thank you for your feedback!");
-            thankYouHelper.setText("We appreciate your 5-star rating!", true);
+            thankYouHelper.setTo(mailRequest.getRecipientEmail());
+            thankYouHelper.setSubject(mailRequest.getSubject());
+            thankYouHelper.setText(mailRequest.getText(), true);
             javaMailSender.send(thankYouMessage);
         } catch (Exception e) {
-            log.error("Failed to send thanks email: {}", e.getMessage());
+            log.error("Failed to send {}: {}", mailRequest.getMailType(), e.getMessage());
         }
     }
 }

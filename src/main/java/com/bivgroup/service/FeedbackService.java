@@ -4,6 +4,7 @@ import com.bivgroup.dto.FeedbackDto;
 import com.bivgroup.mapper.FeedbackMapper;
 import com.bivgroup.model.*;
 import com.bivgroup.repository.FeedbackRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.*;
 import org.springframework.stereotype.Service;
@@ -55,17 +56,11 @@ public class FeedbackService {
     }
 
     public List<FeedbackDto> getAllFeedbacks() {
-        List<Feedback> feedbacks = feedbackRepository.findAll();
-        List<FeedbackDto> result = new ArrayList<>();
+        var feedbacks = feedbackRepository.findAll();
+        var result = new ArrayList<FeedbackDto>();
 
         for (Feedback feedback : feedbacks) {
-            FeedbackDto dto = new FeedbackDto();
-            dto.setUserEmail(feedback.getUserEmail());
-            dto.setMessage(feedback.getMessage());
-            dto.setCategory(feedback.getCategory());
-            dto.setRating(feedback.getRating());
-            dto.setUrgent(feedback.getUrgent());
-            result.add(dto);
+            result.add(feedbackMapper.toFeedbackDto(feedback));
         }
 
         return result;
@@ -73,19 +68,10 @@ public class FeedbackService {
 
     public FeedbackDto getFeedbackById(Long id) {
         Optional<Feedback> feedbackOpt = feedbackRepository.findById(id);
-        if (feedbackOpt.isPresent()) {
-            Feedback feedback = feedbackOpt.get();
-            FeedbackDto dto = new FeedbackDto();
-            dto.setUserEmail(feedback.getUserEmail());
-            dto.setMessage(feedback.getMessage());
-            dto.setCategory(feedback.getCategory());
-            dto.setRating(feedback.getRating());
-            dto.setUrgent(feedback.getUrgent());
-            return dto;
-        }
-        return null;
+        return feedbackOpt.map(feedbackMapper::toFeedbackDto).orElse(null);
     }
 
+    @Transactional
     public String updateFeedbackStatus(Long id, String status) {
         Optional<Feedback> feedbackOpt = feedbackRepository.findById(id);
         if (feedbackOpt.isPresent()) {

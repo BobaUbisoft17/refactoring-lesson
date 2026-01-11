@@ -1,7 +1,6 @@
 package com.bivgroup.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
@@ -14,8 +13,8 @@ public class FeedbackDto {
     private String userEmail;
     @NotBlank(message = "Message is required")
     private String message;
-    @NotEmpty
-    private String category;
+    @NotNull
+    private String category = "general";
     @NotNull
     private Integer rating;
 

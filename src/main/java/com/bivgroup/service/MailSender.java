@@ -3,7 +3,6 @@ package com.bivgroup.service;
 import com.bivgroup.dto.MailRequest;
 import com.bivgroup.mapper.MailRequestMapper;
 import com.bivgroup.model.Feedback;
-import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -44,8 +43,8 @@ public class MailSender {
 
     protected void sendMessage(MailRequest mailRequest) {
         try {
-            MimeMessage thankYouMessage = javaMailSender.createMimeMessage();
-            MimeMessageHelper thankYouHelper = new MimeMessageHelper(thankYouMessage, true);
+            var thankYouMessage = javaMailSender.createMimeMessage();
+            var thankYouHelper = new MimeMessageHelper(thankYouMessage, true);
             thankYouHelper.setTo(mailRequest.getRecipientEmail());
             thankYouHelper.setSubject(mailRequest.getSubject());
             thankYouHelper.setText(mailRequest.getText(), true);

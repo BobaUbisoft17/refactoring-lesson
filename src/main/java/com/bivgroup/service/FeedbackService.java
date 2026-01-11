@@ -67,13 +67,13 @@ public class FeedbackService {
     }
 
     public FeedbackDto getFeedbackById(Long id) {
-        Optional<Feedback> feedbackOpt = feedbackRepository.findById(id);
+        var feedbackOpt = feedbackRepository.findById(id);
         return feedbackOpt.map(feedbackMapper::toFeedbackDto).orElse(null);
     }
 
     @Transactional
     public String updateFeedbackStatus(Long id, String status) {
-        Optional<Feedback> feedbackOpt = feedbackRepository.findById(id);
+        var feedbackOpt = feedbackRepository.findById(id);
         if (feedbackOpt.isPresent()) {
             Feedback feedback = feedbackOpt.get();
             feedback.setStatus(status);

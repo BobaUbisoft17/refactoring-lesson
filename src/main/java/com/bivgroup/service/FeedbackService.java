@@ -4,30 +4,28 @@ import com.bivgroup.dto.FeedbackDto;
 import com.bivgroup.mapper.FeedbackMapper;
 import com.bivgroup.model.*;
 import com.bivgroup.repository.FeedbackRepository;
-import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.*;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
 public class FeedbackService {
 
     private final FeedbackRepository feedbackRepository;
-    private final JavaMailSender mailSender;
+    private final MailSender mailSender;
     private final FeedbackValidator feedbackValidator;
     private final FeedbackMapper feedbackMapper;
     private final String adminEmail;
 
     public FeedbackService(
             FeedbackRepository feedbackRepository,
-            JavaMailSender mailSender,
+            MailSender mailSender,
             FeedbackValidator feedbackValidator,
             FeedbackMapper feedbackMapper,
-            @Value("${admin.email:admin@company.com}") String adminEmail)
-    {
+            @Value("${admin.email:admin@company.com}") String adminEmail
+    ) {
         this.feedbackRepository = feedbackRepository;
         this.mailSender = mailSender;
         this.feedbackValidator = feedbackValidator;
@@ -40,42 +38,17 @@ public class FeedbackService {
         feedbackValidator.validate(feedbackDto);
         var feedback = feedbackMapper.toFeedback(feedbackDto);
 
-        Feedback savedFeedback = feedbackRepository.save(feedback);
+        var savedFeedback = feedbackRepository.save(feedback);
 
         // Отправка email
-        if (savedFeedback.getUrgent() || savedFeedback.getRating() != null && savedFeedback.getRating() < 3) {
-            try {
-                MimeMessage message = mailSender.createMimeMessage();
-                MimeMessageHelper helper = new MimeMessageHelper(message, true);
-                helper.setTo(adminEmail);
-                helper.setSubject("URGENT Feedback from: " + savedFeedback.getUserEmail());
-
-                String emailContent = "<h1>New Feedback</h1>" +
-                        "<p><strong>From:</strong> " + savedFeedback.getUserEmail() + "</p>" +
-                        "<p><strong>Message:</strong> " + savedFeedback.getMessage() + "</p>" +
-                        "<p><strong>Rating:</strong> " + (savedFeedback.getRating() != null ? savedFeedback.getRating() : "N/A") + "</p>" +
-                        "<p><strong>Urgent:</strong> " + savedFeedback.getUrgent() + "</p>";
-
-                helper.setText(emailContent, true);
-                mailSender.send(message);
-            } catch (Exception e) {
-                System.out.println("Failed to send email: " + e.getMessage());
-            }
+        if (savedFeedback.getUrgent() || savedFeedback.getRating() < 3 && savedFeedback.getRating() >= 0) {
+            mailSender.send(savedFeedback, adminEmail);
         }
 
         // Дополнительная бизнес-логика
         if (savedFeedback.getRating() == 5) {
             // Отправка благодарственного письма
-            try {
-                MimeMessage thankYouMessage = mailSender.createMimeMessage();
-                MimeMessageHelper thankYouHelper = new MimeMessageHelper(thankYouMessage, true);
-                thankYouHelper.setTo(savedFeedback.getUserEmail());
-                thankYouHelper.setSubject("Thank you for your feedback!");
-                thankYouHelper.setText("We appreciate your 5-star rating!", true);
-                mailSender.send(thankYouMessage);
-            } catch (Exception e) {
-                System.out.println("Failed to send thank you email: " + e.getMessage());
-            }
+            mailSender.sendThanksMail(savedFeedback.getUserEmail());
         }
 
         return "SUCCESS: Feedback saved with ID: " + savedFeedback.getId();

@@ -9,9 +9,7 @@ import org.springframework.mail.javamail.*;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class FeedbackService {
@@ -48,8 +46,8 @@ public class FeedbackService {
         feedback.setMessage(feedbackDto.getMessage());
         feedback.setCategory(feedbackDto.getCategory() != null ? feedbackDto.getCategory() : "general");
         feedback.setRating(feedbackDto.getRating());
-        feedback.setUrgent(feedbackDto.getUrgent() != null ? feedbackDto.getUrgent() : false);
-        feedback.setCreatedAt(LocalDateTime.now());
+        feedback.setUrgent(feedbackDto.isUrgent() != null ? feedbackDto.isUrgent() : false);
+        feedback.setDateCreated(LocalDateTime.now()); //todo: Дублирование
         feedback.setStatus("NEW");
 
 

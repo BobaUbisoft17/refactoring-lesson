@@ -40,5 +40,5 @@ public class Feedback {
 
     //todo: добавить enum в качестве типа статуса/состояния
     @Column(name = "STATUS")
-    private String status;
+    private String status = "NEW";
 }
